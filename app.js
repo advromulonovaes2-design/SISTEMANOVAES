@@ -31,12 +31,12 @@ function copiar(txt){
 }
 
 /* ---------- dados ---------- */
-const VERSAO='3.19 · 22/12/2026';
+const VERSAO='3.20 · 22/12/2026';
 let PAPEL='equipe';const ehGestor=()=>PAPEL==='gestor';
 const SO_GESTOR=['financeiro','relatorios','historico','acessos'];
-const TABS=['equipe','clientes','processos','prazos','tarefas','honorarios','documentos','eventos','juri','modelos'];
-const TABS_NOVAS=['eventos','juri','modelos'];
-const S={equipe:[],clientes:[],processos:[],prazos:[],tarefas:[],honorarios:[],documentos:[],eventos:[],juri:[],config:{},intimacoes:[],movs:{}};
+const TABS=['equipe','clientes','processos','prazos','tarefas','honorarios','documentos','eventos','juri','modelos','contatos'];
+const TABS_NOVAS=['eventos','juri','modelos','contatos'];
+const S={equipe:[],clientes:[],processos:[],prazos:[],tarefas:[],honorarios:[],documentos:[],eventos:[],juri:[],contatos:[],config:{},intimacoes:[],movs:{}};
 let sb=null,me=null,lastSync=null,syncErr=false,carregado=false;
 const NOME_PADRAO='Palha Novaes Advocacia';
 // logo padrão do escritório para procuração e contrato (pode ser trocada nos Ajustes)
@@ -510,7 +510,7 @@ function body_(){
   setB('#badgePrazos',venc);setB('#badgeInt',novas);
   if(!b)return;
   if(!carregado){b.innerHTML='<p class="loading">Carregando dados do escritório…</p>';return;}
-  b.innerHTML=(S.faltaTabela?'<div class="banner">Falta atualizar o banco: rode o arquivo <b>banco/2-atualizacao.sql</b> no SQL Editor do Supabase para liberar o Calendário, o Júri e a Linha do tempo.</div>':'')+VIEWS[cur].body();
+  b.innerHTML=(S.faltaTabela?'<div class="banner">Falta atualizar o banco: rode o arquivo <b>banco/2-atualizacao.sql</b> no SQL Editor do Supabase para liberar o Calendário, o Júri, a Linha do tempo e a Captação.</div>':'')+VIEWS[cur].body();
   if(VIEWS[cur].after)VIEWS[cur].after();
 }
 
@@ -861,7 +861,7 @@ function openMais(){
   const ic=id=>document.querySelector(`#nav [data-v="${id}"] svg`)?.outerHTML||'';
   const it=(v,l)=>`<a href="#${v}" data-close>${ic(v)}${l}</a>`;
   sh.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="ph"><h3 id="mT">Mais</h3><button class="btn ghost sm" id="mX" type="button">Fechar</button></div>
-  <div class="pb"><div class="maisgrid">${it('tarefas','Tarefas')}${it('processos','Processos')}${it('juri','Júri')}${it('jurisprudencia','Jurisprudência')}${it('previdenciario','Previdenciário')}${ehGestor()?it('financeiro','Financeiro'):''}${it('documentos','Documentos')}${it('assistente','Assistente')}${it('equipe','Equipe')}${ehGestor()?it('acessos','Acessos')+it('relatorios','Relatórios')+it('historico','Histórico'):''}<a href="#" data-cfg>${ic('inicio')}Ajustes</a></div></div></div>`;
+  <div class="pb"><div class="maisgrid">${it('captacao','Captação')}${it('tarefas','Tarefas')}${it('processos','Processos')}${it('juri','Júri')}${it('jurisprudencia','Jurisprudência')}${it('previdenciario','Previdenciário')}${ehGestor()?it('financeiro','Financeiro'):''}${it('documentos','Documentos')}${it('assistente','Assistente')}${it('equipe','Equipe')}${ehGestor()?it('acessos','Acessos')+it('relatorios','Relatórios')+it('historico','Histórico'):''}<a href="#" data-cfg>${ic('inicio')}Ajustes</a></div></div></div>`;
   sh.hidden=false;$('#mX').onclick=closeForm;
 }
 

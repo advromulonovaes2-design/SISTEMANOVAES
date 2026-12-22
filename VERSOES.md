@@ -9,6 +9,13 @@ A versão em uso aparece em **Ajustes → Sobre**.
 
 ---
 
+## Versão 3.20 · 22/12/2026
+
+- **Captação** (nova aba, `captacao.js`): funil do primeiro contato ao contrato assinado (Novos, Em triagem, Consulta marcada, Proposta enviada, Contrato assinado), com mensagens prontas de WhatsApp, aviso no menu e no Assistente de quem está sem resposta, botão **Virar cliente** e quadro de contatos, contratos e custo por origem (só gestores).
+- **Páginas públicas** `previdenciario.html` e `criminal.html` (com `pagina.css`, `pagina.js` e as fotos dos advogados): o formulário cai direto na aba Captação. O final do link diz de onde veio o contato: `?o=ig` (Instagram), `?o=igads` (anúncio no Instagram), `?o=gads` (anúncio no Google), `?o=gbp` (Perfil da Empresa no Google).
+- **Banco**: tabela `contatos` e função `contato_enviar`. O visitante só envia, não lê nada; há trava contra envios repetidos e falsos. Rode `banco/2-atualizacao.sql`.
+- Política de privacidade atualizada e `contatos` incluída na cópia de segurança semanal.
+
 ## Versão 3.19 · 22/12/2026
 
 - **Jurisprudência** (nova aba): digite uma tese, toque em **Buscar no TJPA** e veja quantas vezes cada desembargador a aceitou ou rejeitou, com a lista dos acórdãos. A busca é feita na hora no portal público do TJPA e nada fica gravado no banco. O percentual só aparece com 10 decisões ou mais. TRT8, TRF1, STJ e STF por enquanto só têm o atalho para o portal.

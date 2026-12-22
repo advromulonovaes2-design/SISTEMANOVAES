@@ -370,3 +370,13 @@ details.cf p{margin:6px 0 0;line-height:1.5}
 .ju-ok{background:var(--ok);color:var(--surface)}.ju-ok2{background:var(--ok-soft);color:var(--ok)}.ju-no{background:var(--danger-soft);color:var(--danger)}.ju-mute{background:var(--sunk);color:var(--muted)}.ju-du{background:var(--warn-soft);color:var(--warn)}
 .juac{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}.juac p{margin:8px 0;overflow-wrap:anywhere}.juac .btn{margin-top:8px}.juchip{display:inline-block;font-size:12.5px;font-weight:600;border-radius:5px;padding:2px 8px}
 @media(max-width:640px){.jurel{grid-template-columns:minmax(0,1fr) 104px}.jurel .jubar{grid-column:1/-1}}
+
+/* captação */
+.cpboard{grid-template-columns:repeat(5,minmax(196px,1fr));min-width:1040px}
+@media(max-width:899px){.cpboard{grid-template-columns:repeat(5,82vw);min-width:0}}
+.cpsub{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.cpchips,.cpacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cpmsg{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.cpmsg b{flex:1;font-weight:500;font-size:14px}
+.cpres{margin-top:22px}.cpres h2 .input{width:auto}.cpg{width:110px;text-align:right}
+.cplinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px}
+.cplk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}.cplk b{flex:1 1 100%}

@@ -180,4 +180,33 @@ do $$ begin
   raise exception 'ERRO visitante leu drive_sync';
 exception when insufficient_privilege then raise notice 'OK  visitante não lê drive_sync'; end $$;
 reset role;
+-- captação: o visitante envia o contato pela página, mas não lê nada
+set role anon;
+select case when (public.contato_enviar('{"nome":"Maria","telefone":"(91) 98888-0001","area":"Previdenciário"}') ->> 'erro') = 'aceite'
+  then 'OK  contato exige o aceite' else public.teste_falhou('ERRO contato sem aceite foi aceito') end;
+select case when (public.contato_enviar('{"nome":"Maria","telefone":"123","area":"Previdenciário","aceite":"true"}') ->> 'erro') = 'telefone'
+  then 'OK  contato exige telefone com DDD' else public.teste_falhou('ERRO telefone inválido aceito') end;
+select case when (public.contato_enviar('{"nome":"Maria","telefone":"+55 (91) 98888-0001","area":"Previdenciário","aceite":"true","origem":"Instagram","etapa":"fechado","hack":"x"}') ->> 'ok') = 'true'
+  then 'OK  visitante envia contato' else public.teste_falhou('ERRO contato válido recusado') end;
+select public.contato_enviar('{"nome":"Maria","telefone":"91988880001","area":"Previdenciário","aceite":"true"}');
+select public.contato_enviar('{"nome":"Robô","telefone":"91988880002","area":"Criminal","aceite":"true","empresa":"spam"}');
+do $$ begin
+  perform 1 from public.contatos;
+  raise exception 'ERRO visitante leu contatos';
+exception when insufficient_privilege then raise notice 'OK  visitante não lê os contatos'; end $$;
+reset role;
+select case when (select count(*) from public.contatos) = 1 and exists (select 1 from public.contatos where dados ->> 'telefone' = '91988880001' and dados ->> 'etapa' = 'novo' and not dados ? 'hack')
+  then 'OK  contato entra uma vez, como novo, sem campos extras nem spam' else public.teste_falhou('ERRO contato gravado errado') end;
+do $$ begin
+  for i in 1..45 loop perform public.contato_enviar(json_build_object('nome','Teste','telefone','9198777'||lpad(i::text,4,'0'),'area','Criminal','aceite','true')::jsonb); end loop;
+end $$;
+select case when (select count(*) from public.contatos) = 40 then 'OK  trava contra enxurrada de contatos' else public.teste_falhou('ERRO trava de contatos não segurou') end;
+set role authenticated;
+select set_config('request.jwt.claims', '{"email":"intruso@x.com","sub":"00000000-0000-0000-0000-000000000009","aal":"aal1"}', false);
+select case when (select count(*) from public.contatos) = 0 then 'OK  login não liberado não vê contatos' else public.teste_falhou('ERRO intruso viu contatos') end;
+select set_config('request.jwt.claims', '{"email":"equipe@x.com","sub":"00000000-0000-0000-0000-000000000003","aal":"aal1"}', false);
+select case when (select count(*) from public.contatos) = 40 then 'OK  equipe vê os contatos' else public.teste_falhou('ERRO equipe não vê contatos') end;
+delete from public.contatos;
+select case when (select count(*) from public.contatos) = 40 then 'OK  equipe não apaga contatos' else public.teste_falhou('ERRO equipe apagou contatos') end;
+reset role;
 select 'TODOS OS TESTES DO BANCO PASSARAM';

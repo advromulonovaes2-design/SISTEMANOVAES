@@ -826,6 +826,81 @@ revoke all on function public.drive_falhou(text, text) from public, anon, authen
 grant execute on function public.drive_pendentes(int) to service_role;
 grant execute on function public.drive_falhou(text, text) to service_role;
 
+-- ---------------------------------------------------------------------
+-- Captação: contatos que chegam pelas páginas públicas (previdenciario.html
+-- e criminal.html), pelo Instagram, por indicação etc. O visitante só envia,
+-- nunca lê. A equipe conduz o contato até o contrato na aba Captação.
+-- ---------------------------------------------------------------------
+create table if not exists public.contatos (
+  id             uuid primary key default gen_random_uuid(),
+  dados          jsonb not null default '{}'::jsonb,
+  criado_em      timestamptz not null default now(),
+  atualizado_em  timestamptz not null default now()
+);
+create index if not exists contatos_criado_em on public.contatos (criado_em);
+alter table public.contatos enable row level security;
+drop policy if exists ler on public.contatos;
+drop policy if exists criar on public.contatos;
+drop policy if exists alterar on public.contatos;
+drop policy if exists excluir on public.contatos;
+create policy ler on public.contatos for select to authenticated using (public.autorizado());
+create policy criar on public.contatos for insert to authenticated with check (public.autorizado());
+create policy alterar on public.contatos for update to authenticated using (public.autorizado()) with check (public.autorizado());
+create policy excluir on public.contatos for delete to authenticated using (public.eh_gestor());
+revoke all on public.contatos from anon;
+grant select, insert, update, delete on public.contatos to authenticated;
+drop trigger if exists historico on public.contatos;
+create trigger historico after insert or update or delete on public.contatos for each row execute function public.registrar_historico();
+
+create or replace function public.contato_enviar(p_dados jsonb)
+returns json
+language plpgsql security definer
+set search_path = public
+as $$
+declare
+  v_nome text; v_fone text; v_area text;
+begin
+  if p_dados is null or jsonb_typeof(p_dados) <> 'object' then return json_build_object('ok', false, 'erro', 'dados'); end if;
+  -- campo invisível na página: só robô de spam preenche
+  if btrim(coalesce(p_dados ->> 'empresa', '')) <> '' then return json_build_object('ok', true); end if;
+  v_nome := left(btrim(coalesce(p_dados ->> 'nome', '')), 120);
+  v_fone := regexp_replace(coalesce(p_dados ->> 'telefone', ''), '\D', '', 'g');
+  if length(v_fone) in (12, 13) and v_fone like '55%' then v_fone := substr(v_fone, 3); end if;
+  v_area := coalesce(p_dados ->> 'area', '');
+  if length(v_nome) < 2 then return json_build_object('ok', false, 'erro', 'nome'); end if;
+  if length(v_fone) not in (10, 11) then return json_build_object('ok', false, 'erro', 'telefone'); end if;
+  if v_area not in ('Previdenciário', 'Criminal') then return json_build_object('ok', false, 'erro', 'area'); end if;
+  if coalesce(p_dados ->> 'aceite', '') <> 'true' then return json_build_object('ok', false, 'erro', 'aceite'); end if;
+  -- mesmo telefone e área nas últimas 12 horas: não repete o contato
+  if exists (select 1 from public.contatos where criado_em > now() - interval '12 hours'
+              and dados ->> 'telefone' = v_fone and dados ->> 'area' = v_area) then
+    return json_build_object('ok', true);
+  end if;
+  -- trava contra enxurrada de envios falsos
+  if (select count(*) from public.contatos where criado_em > now() - interval '1 hour' and dados ->> 'pelaPagina' = 'true') >= 40 then
+    return json_build_object('ok', false, 'erro', 'muitos');
+  end if;
+  insert into public.contatos (dados) values (jsonb_build_object(
+    'nome', v_nome, 'telefone', v_fone, 'area', v_area,
+    'assunto', left(btrim(coalesce(p_dados ->> 'assunto', '')), 120),
+    'cidade', left(btrim(coalesce(p_dados ->> 'cidade', '')), 80),
+    'origem', left(btrim(coalesce(p_dados ->> 'origem', '')), 60),
+    'campanha', left(btrim(coalesce(p_dados ->> 'campanha', '')), 80),
+    'urgente', coalesce(p_dados ->> 'urgente', '') = 'true',
+    'etapa', 'novo', 'pelaPagina', true,
+    'consentimentoLgpd', jsonb_build_object('em', now(), 'texto', 'Autorizo o escritório a usar estes dados para responder ao meu contato.')));
+  return json_build_object('ok', true);
+end $$;
+revoke all on function public.contato_enviar(jsonb) from public;
+grant execute on function public.contato_enviar(jsonb) to anon, authenticated;
+
+do $$ begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'contatos') then
+    alter publication supabase_realtime add table public.contatos;
+  end if;
+end $$;
+
 -- e-mail do primeiro gestor (troque antes de rodar)
 insert into public.acesso (email, gestor) values ('SEU-EMAIL-AQUI@gmail.com', true)
 on conflict do nothing;
