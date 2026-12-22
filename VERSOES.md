@@ -9,6 +9,11 @@ A versão em uso aparece em **Ajustes → Sobre**.
 
 ---
 
+## Versão 3.19 · 22/12/2026
+
+- **Jurisprudência** (nova aba): digite uma tese, toque em **Buscar no TJPA** e veja quantas vezes cada desembargador a aceitou ou rejeitou, com a lista dos acórdãos. A busca é feita na hora no portal público do TJPA e nada fica gravado no banco. O percentual só aparece com 10 decisões ou mais. TRT8, TRF1, STJ e STF por enquanto só têm o atalho para o portal.
+- Usa a função nova `jurisprudencia` no Supabase (pasta `supabase/functions/jurisprudencia`). Não precisa rodar nada no banco.
+
 ## Versão 3.18 · 27/11/2026
 
 - **Completar pelo CNJ**: quando o DataJud (CNJ) está sobrecarregado, a consulta desiste em 40 segundos (antes podia ficar mais de 1 minuto) e o aviso diz claramente que o problema é no CNJ e que dá para salvar o processo e completar depois. Resposta com parte do índice do CNJ falhando não vira mais "processo não encontrado".

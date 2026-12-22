@@ -359,3 +359,14 @@ details.cf p{margin:6px 0 0;line-height:1.5}
 .fmbar{position:absolute;left:68px;right:0;bottom:2px;height:4px;background:var(--sunk);border-radius:2px;overflow:hidden}
 .fmbar b{position:absolute;inset:0 auto 0 0;background:var(--line)}
 .fmbar em{position:absolute;inset:0 auto 0 0;background:var(--ok,#12b76a)}
+
+/* jurisprudência */
+.juchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}.juchips .btn{flex:none}
+.juh{font-family:var(--f-display);font-size:24px;margin-bottom:6px}
+.juleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:10px 0}.juleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.jurel{display:grid;grid-template-columns:minmax(0,1.3fr) 110px minmax(0,2fr);gap:6px 16px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.jurel.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.jurel .nm{font-weight:600}.jurel .pc b{display:block;font-family:var(--f-display);font-size:23px;line-height:1.1}.jurel .pc small{color:var(--muted);font-size:12.5px}
+.jubar{display:flex;gap:2px;height:24px;border-radius:5px;overflow:hidden}.jubar i{font-style:normal;font-size:12.5px;font-weight:600;text-align:center;line-height:24px;overflow:hidden}
+.ju-ok{background:var(--ok);color:var(--surface)}.ju-ok2{background:var(--ok-soft);color:var(--ok)}.ju-no{background:var(--danger-soft);color:var(--danger)}.ju-mute{background:var(--sunk);color:var(--muted)}.ju-du{background:var(--warn-soft);color:var(--warn)}
+.juac{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}.juac p{margin:8px 0;overflow-wrap:anywhere}.juac .btn{margin-top:8px}.juchip{display:inline-block;font-size:12.5px;font-weight:600;border-radius:5px;padding:2px 8px}
+@media(max-width:640px){.jurel{grid-template-columns:minmax(0,1fr) 104px}.jurel .jubar{grid-column:1/-1}}
